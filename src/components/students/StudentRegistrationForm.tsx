@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Loader2,
+  Plus,
+  Save,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { schools } from "@/lib/mock-data";
@@ -53,9 +62,11 @@ type RegistrationForm = {
   styles: string[];
   mainGoal: MainGoal | "";
   challenges: TechnicalChallenge[];
+  customChallenges: string[];
   reflux: boolean;
   hoarseness: boolean;
   vocalCallus: boolean;
+  vocalHealthExtras: string[];
   healthNotes: string;
 };
 
@@ -72,9 +83,11 @@ const initialForm: RegistrationForm = {
   styles: [],
   mainGoal: "",
   challenges: [],
+  customChallenges: [],
   reflux: false,
   hoarseness: false,
   vocalCallus: false,
+  vocalHealthExtras: [],
   healthNotes: "",
 };
 
@@ -82,6 +95,8 @@ export function StudentRegistrationForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(initialForm);
+  const [newChallenge, setNewChallenge] = useState("");
+  const [newHealthItem, setNewHealthItem] = useState("");
   const [status, setStatus] = useState("Nao salvo");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -203,11 +218,13 @@ export function StudentRegistrationForm() {
           estilos_musicais: form.styles,
           objetivo_principal: form.mainGoal || null,
           desafios_tecnicos: form.challenges,
+          desafios_tecnicos_extras: form.customChallenges,
           tem_refluxo: form.reflux,
           tem_alergias: false,
           tem_rouquidao_frequente: form.hoarseness,
           teve_calos_vocais: form.vocalCallus,
           teve_patologia_vocal: form.vocalCallus,
+          saude_vocal_extras: form.vocalHealthExtras,
           historico_saude_vocal: form.healthNotes.trim() || null,
         });
 
@@ -246,6 +263,54 @@ export function StudentRegistrationForm() {
           : [...values, value],
       };
     });
+    saveDraft();
+  }
+
+  function addCustomChallenge() {
+    const value = newChallenge.trim();
+    if (!value || form.customChallenges.includes(value)) {
+      return;
+    }
+
+    setForm((current) => ({
+      ...current,
+      customChallenges: [...current.customChallenges, value],
+    }));
+    setNewChallenge("");
+    saveDraft();
+  }
+
+  function removeCustomChallenge(value: string) {
+    setForm((current) => ({
+      ...current,
+      customChallenges: current.customChallenges.filter(
+        (item) => item !== value,
+      ),
+    }));
+    saveDraft();
+  }
+
+  function addVocalHealthExtra() {
+    const value = newHealthItem.trim();
+    if (!value || form.vocalHealthExtras.includes(value)) {
+      return;
+    }
+
+    setForm((current) => ({
+      ...current,
+      vocalHealthExtras: [...current.vocalHealthExtras, value],
+    }));
+    setNewHealthItem("");
+    saveDraft();
+  }
+
+  function removeVocalHealthExtra(value: string) {
+    setForm((current) => ({
+      ...current,
+      vocalHealthExtras: current.vocalHealthExtras.filter(
+        (item) => item !== value,
+      ),
+    }));
     saveDraft();
   }
 
@@ -444,6 +509,19 @@ export function StudentRegistrationForm() {
                 {challenge.label}
               </TagButton>
             ))}
+            {form.customChallenges.map((challenge) => (
+              <RemovableTag
+                key={challenge}
+                label={challenge}
+                onRemove={() => removeCustomChallenge(challenge)}
+              />
+            ))}
+            <AddTagControl
+              value={newChallenge}
+              placeholder="Adicionar outro desafio"
+              onChange={setNewChallenge}
+              onAdd={addCustomChallenge}
+            />
           </TagSection>
 
           <section className="rounded-lg border border-slate-200 bg-white p-4">
@@ -477,6 +555,21 @@ export function StudentRegistrationForm() {
                 }
               />
             </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {form.vocalHealthExtras.map((item) => (
+                <RemovableTag
+                  key={item}
+                  label={item}
+                  onRemove={() => removeVocalHealthExtra(item)}
+                />
+              ))}
+            </div>
+            <AddTagControl
+              value={newHealthItem}
+              placeholder="Adicionar observacao de saude"
+              onChange={setNewHealthItem}
+              onAdd={addVocalHealthExtra}
+            />
             <textarea
               className="mt-3 min-h-28 w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-4 text-base leading-6 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100"
               placeholder="Observacoes de saude vocal..."
@@ -672,6 +765,65 @@ function TagButton({
     >
       {children}
     </button>
+  );
+}
+
+function RemovableTag({
+  label,
+  onRemove,
+}: {
+  label: string;
+  onRemove: () => void;
+}) {
+  return (
+    <span className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-rose-50 px-3 text-sm font-bold text-rose-700">
+      {label}
+      <button
+        type="button"
+        onClick={onRemove}
+        className="grid h-7 w-7 place-items-center rounded-md bg-white/80 active:scale-95"
+        aria-label={`Remover ${label}`}
+      >
+        <X size={15} />
+      </button>
+    </span>
+  );
+}
+
+function AddTagControl({
+  value,
+  placeholder,
+  onChange,
+  onAdd,
+}: {
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  onAdd: () => void;
+}) {
+  return (
+    <div className="mt-1 flex min-w-full gap-2">
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onAdd();
+          }
+        }}
+        className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100"
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        onClick={onAdd}
+        className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-teal-600 text-white active:scale-95"
+        aria-label={placeholder}
+      >
+        <Plus size={22} />
+      </button>
+    </div>
   );
 }
 
