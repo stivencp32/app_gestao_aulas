@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aulas da Luciana
 
-## Getting Started
+PWA mobile-first para organizar aulas de canto, pensado para uso pelo celular durante a aula.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- Supabase
+
+## Rodando localmente no Windows
+
+Se `node` e `npm` nao estiverem no PATH da sessao:
+
+```powershell
+$env:Path = "C:\Users\stiven.porto\node;" + $env:Path
+& "C:\Users\stiven.porto\node\npm.cmd" run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Depois acesse:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```txt
+http://127.0.0.1:3000/
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Comandos
 
-## Learn More
+```powershell
+& "C:\Users\stiven.porto\node\npm.cmd" install
+& "C:\Users\stiven.porto\node\npm.cmd" run dev
+& "C:\Users\stiven.porto\node\npm.cmd" run lint
+& "C:\Users\stiven.porto\node\npm.cmd" run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Supabase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O schema inicial esta em:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```txt
+supabase/schema.sql
+```
 
-## Deploy on Vercel
+Crie tambem um bucket no Supabase Storage:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```txt
+aula-audios
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Caminho sugerido para os audios:
+
+```txt
+aula-audios/{aluno_id}/{historico_aula_id}/{timestamp}.webm
+```

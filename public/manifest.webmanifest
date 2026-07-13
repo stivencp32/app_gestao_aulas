@@ -1,0 +1,17 @@
+{
+  "name": "Aulas da Luciana",
+  "short_name": "Aulas",
+  "description": "Organizador mobile para aulas de canto.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
